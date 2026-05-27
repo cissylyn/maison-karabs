@@ -1,0 +1,207 @@
+/* ===============================================
+   MAISON DE KARABS - SHOP PAGE
+   Catalog-only layout and responsive rules
+   =============================================== */
+
+.catalog-page {
+    background: var(--color-ivory);
+}
+
+.catalog-hero {
+    position: relative;
+    min-height: 84vh;
+    margin-top: 80px;
+    display: flex;
+    align-items: end;
+    overflow: hidden;
+    padding: 0 0 clamp(4rem, 8vw, 7rem);
+    /* sensible balanced default focal point */
+    --hero-pos: 50%;
+}
+
+.catalog-hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    /* overlay only; hero image is an inline <img> for better focal control */
+    transform: translateZ(0);
+}
+
+/* Inline hero image sits behind content and uses object-fit for predictable cropping */
+.catalog-hero-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    /* Use a CSS variable to tune vertical focal point per breakpoint */
+    object-position: center var(--hero-pos, 18%);
+    z-index: 0;
+    pointer-events: none;
+    user-select: none;
+    /* subtle vertical drift to keep motion but avoid re-scaling */
+    animation: catalogHeroDriftY 12s cubic-bezier(0.4, 0, 0.2, 1) infinite alternate;
+}
+
+.catalog-hero::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, rgba(26, 26, 26, 0.78), rgba(26, 26, 26, 0.34), rgba(26, 26, 26, 0.08));
+}
+
+.catalog-hero-content {
+    position: relative;
+    z-index: 1;
+    max-width: 760px;
+}
+
+.catalog-hero .section-eyebrow,
+.catalog-hero h1,
+.catalog-hero p {
+    color: var(--color-white);
+}
+
+.catalog-hero .section-eyebrow {
+    color: var(--color-gold);
+}
+
+.catalog-hero h1 {
+    font-size: clamp(3rem, 8vw, 7rem);
+    margin-bottom: 1.25rem;
+}
+
+.catalog-hero p {
+    max-width: 560px;
+    color: rgba(255, 255, 255, 0.78);
+}
+
+.catalog-editorial {
+    background: var(--color-cream);
+}
+
+.catalog-intro {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: clamp(2rem, 5vw, 6rem);
+    align-items: end;
+    margin-bottom: clamp(3rem, 7vw, 6rem);
+}
+
+.catalog-intro-copy p {
+    color: #555;
+}
+
+.catalog-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(1.25rem, 2.5vw, 2.8rem);
+    align-items: start;
+}
+
+.catalog-grid .collection-item:nth-child(4n + 1) {
+    margin-top: 3rem;
+}
+
+.catalog-grid .collection-item:nth-child(7n + 4) {
+    grid-row: span 2;
+}
+
+.catalog-grid .collection-item .collection-image {
+    aspect-ratio: 9/16;
+    background: linear-gradient(180deg, rgba(243, 233, 220, 0.5), rgba(250, 248, 243, 0.95));
+    overflow: hidden;
+    border-radius: 6px;
+    display: block;
+}
+
+/* Make product images fill the card while preserving a pleasing crop */
+.catalog-grid .collection-image img {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+    object-position: center top;
+    padding: 0;
+    transition: transform 360ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.catalog-grid .collection-item:hover .collection-image img {
+    transform: scale(1.06);
+}
+
+.stagger-reveal {
+    animation: revealUp 0.8s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+.catalog-note {
+    padding: clamp(4rem, 7vw, 6rem) 0;
+    background: var(--color-black);
+    color: var(--color-white);
+    text-align: center;
+}
+
+.catalog-note h2 {
+    color: var(--color-white);
+    margin-bottom: 1rem;
+}
+
+.catalog-note p {
+    max-width: 650px;
+    margin-left: auto;
+    margin-right: auto;
+    color: rgba(255, 255, 255, 0.72);
+}
+
+@keyframes catalogHeroDriftY {
+    from { transform: translateY(0); }
+    to { transform: translateY(-12px); }
+}
+
+@media (max-width: 968px) {
+    .catalog-intro,
+    .catalog-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .catalog-grid .collection-item:nth-child(n) {
+        margin-top: 0;
+        grid-row: auto;
+    }
+}
+
+@media (max-width: 640px) {
+    .catalog-intro,
+    .catalog-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .catalog-hero {
+        min-height: 76vh;
+        padding-bottom: 4rem;
+    }
+
+    /* nudge the hero image on small screens to avoid forehead cropping */
+    .catalog-hero { --hero-pos: 6%; }
+    .catalog-hero-img { object-position: center var(--hero-pos); }
+}
+
+/* On very large screens, shift the background slightly to show more of the full body */
+@media (min-width: 1200px) {
+    /* For large screens use a centered focal point by default and allow JS to refine it */
+    .catalog-hero { --hero-pos: 50%; min-height: 100vh; }
+    .catalog-hero-img { object-position: center var(--hero-pos); transform: none; }
+}
+
+@media (min-width: 1800px) {
+    .catalog-hero { --hero-pos: 50%; min-height: 100vh; }
+    .catalog-hero-img { object-position: center var(--hero-pos); transform: none; }
+}
+
+/* Reduce caption sizes for catalog items */
+.catalog-grid .item-category { font-size: 0.82rem; letter-spacing: 0.06em; margin-bottom: 0.35rem; }
+.catalog-grid .collection-info h4 { font-size: 1rem; margin-bottom: 0.4rem; }
+.catalog-grid .collection-info .price { display: none !important; }
+
+/* Hide product badges such as 'New' used in some cards */
+.item-badge { display: none !important; }
