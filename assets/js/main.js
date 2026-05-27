@@ -1,417 +1,309 @@
-// MAISON DE KARABS - Main JavaScript
-// Smooth interactions and animations
-
-document.addEventListener('DOMContentLoaded', function () {
-
-    // ===== MOBILE MENU TOGGLE =====
-    const mobileMenuToggle = document.querySelector('.mobile-menu-toggle');
-    const navMenu = document.querySelector('.nav-menu');
-
-    if (mobileMenuToggle) {
-        mobileMenuToggle.addEventListener('click', function () {
-            navMenu.classList.toggle('active');
-            this.classList.toggle('active');
-        });
-    }
-
-    // Close mobile menu when clicking on a link
-    const navLinks = document.querySelectorAll('.nav-link');
-    navLinks.forEach(link => {
-        link.addEventListener('click', function () {
-            if (navMenu.classList.contains('active')) {
-                navMenu.classList.remove('active');
-                mobileMenuToggle.classList.remove('active');
-            }
-        });
-    });
-
-    // ===== STICKY HEADER ON SCROLL =====
+document.addEventListener('DOMContentLoaded', () => {
     const header = document.querySelector('.site-header');
-    let lastScroll = 0;
+    const navMenu = document.querySelector('.nav-menu');
+    const menuToggle = document.querySelector('.mobile-menu-toggle');
+    const scrollTop = document.getElementById('scrollTop');
+    const scrollProgress = document.getElementById('scrollProgress');
+    const assetBase = document.body.dataset.assetBase || 'assets';
 
-    window.addEventListener('scroll', function () {
-        const currentScroll = window.pageYOffset;
+    const updateScrollUi = () => {
+        const scrollY = window.scrollY || document.documentElement.scrollTop;
+        const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+        const progress = docHeight > 0 ? (scrollY / docHeight) * 100 : 0;
 
-        if (currentScroll > 100) {
-            header.classList.add('scrolled');
-        } else {
-            header.classList.remove('scrolled');
+        header?.classList.toggle('scrolled', scrollY > 32);
+        scrollTop?.classList.toggle('visible', scrollY > 500);
+
+        if (scrollProgress) {
+            scrollProgress.style.width = `${Math.min(progress, 100)}%`;
         }
+    };
 
-        lastScroll = currentScroll;
-
-        // ===== SCROLL PROGRESS BAR =====
-        const progressBar = document.getElementById('scrollProgress');
-        if (progressBar) {
-            const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-            const progress = docHeight > 0 ? (currentScroll / docHeight) * 100 : 0;
-            progressBar.style.width = progress + '%';
-        }
+    menuToggle?.addEventListener('click', () => {
+        navMenu?.classList.toggle('active');
+        menuToggle.classList.toggle('active');
     });
 
-    // ===== SCROLL REVEAL =====
-    const revealObserver = new IntersectionObserver(function (entries) {
-        entries.forEach(entry => {
+    document.querySelectorAll('.nav-link, .nav-book').forEach((link) => {
+        link.addEventListener('click', () => {
+            navMenu?.classList.remove('active');
+            menuToggle?.classList.remove('active');
+        });
+    });
+
+    scrollTop?.addEventListener('click', () => {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    const revealObserver = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
             if (entry.isIntersecting) {
                 entry.target.classList.add('visible');
                 revealObserver.unobserve(entry.target);
             }
         });
-    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+    }, { threshold: 0.12, rootMargin: '0px 0px -70px 0px' });
 
-    document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
-
-    // ===== SMOOTH SCROLL FOR ANCHOR LINKS =====
-    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-        anchor.addEventListener('click', function (e) {
-            e.preventDefault();
-            const target = document.querySelector(this.getAttribute('href'));
-
-            if (target) {
-                const headerHeight = header.offsetHeight;
-                const targetPosition = target.offsetTop - headerHeight;
-
-                window.scrollTo({
-                    top: targetPosition,
-                    behavior: 'smooth'
-                });
-            }
-        });
+    document.querySelectorAll('.reveal').forEach((element, index) => {
+        element.style.transitionDelay = `${Math.min(index * 0.04, 0.32)}s`;
+        revealObserver.observe(element);
     });
 
-    // ===== INTERSECTION OBSERVER FOR FADE-IN ANIMATIONS =====
-    const observerOptions = {
-        threshold: 0.1,
-        rootMargin: '0px 0px -50px 0px'
-    };
-
-    const observer = new IntersectionObserver(function (entries) {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) {
-                entry.target.style.opacity = '1';
-                entry.target.style.transform = 'translateY(0)';
-            }
-        });
-    }, observerOptions);
-
-    // Observe all elements with fade-in classes
-    const fadeElements = document.querySelectorAll('.fade-in, .fade-in-delay, .fade-in-delay-2, .fade-in-delay-3, .fade-in-left, .fade-in-right');
-    fadeElements.forEach(el => {
-        // Set initial state for elements that haven't animated yet
-        if (!el.style.opacity) {
-            el.style.opacity = '0';
-        }
-        observer.observe(el);
+    document.querySelectorAll('.stagger-reveal').forEach((element, index) => {
+        element.style.animationDelay = `${index * 0.1}s`;
     });
 
-    // ===== COLLECTION FILTERS =====
-    const filterBtns = document.querySelectorAll('.filter-btn');
-    const collectionItems = document.querySelectorAll('.collection-item[data-category]');
+    document.querySelectorAll('[data-design-grid]').forEach((grid) => {
+        const designImages = [
+            { file: 'cissylyn.png', title: 'Maison Muse' },
+            { file: 'clods.jpg', title: 'Quiet Contour' },
+            { file: 'green.jpg', title: 'Emerald Poise' },
+            { file: 'image3.jpg', title: 'Atelier Light' },
+            { file: 'image3.png', title: 'Soft Form' },
+            { file: 'jumpsuit.jpg', title: 'Modern Silhouette' },
+            { file: 'model 2.png', title: 'Refined Ease' },
+            { file: 'model one.png', title: 'Portrait Study' },
+            { file: 'train.jpg', title: 'Evening Drama' }
+        ];
 
-    filterBtns.forEach(btn => {
-        btn.addEventListener('click', function () {
-            filterBtns.forEach(b => b.classList.remove('active'));
-            this.classList.add('active');
-            const filter = this.dataset.filter;
-            collectionItems.forEach(item => {
-                if (filter === 'all' || item.dataset.category === filter) {
-                    item.classList.remove('hidden');
-                } else {
-                    item.classList.add('hidden');
-                }
-            });
-        });
+        grid.innerHTML = designImages.map((item, index) => `
+            <article role="article" aria-label="${item.title} — Maison de Karabs" class="design-card reveal" style="background-image: url('${encodeURI(`${assetBase}/designimages/${item.file}`)}'); transition-delay: ${index * 0.08}s">
+                <div class="design-overlay">
+                    <div class="kicker">Timeless Elegance</div>
+                    <h3>${item.title}</h3>
+                    <span class="design-card-line" aria-hidden="true"></span>
+                    <div class="brand">Maison de Karabs</div>
+                </div>
+            </article>
+        `).join('');
+
+        grid.querySelectorAll('.reveal').forEach((element) => revealObserver.observe(element));
     });
 
-    // ===== COLLECTION ITEM HOVER EFFECT =====
-    document.querySelectorAll('.collection-item').forEach(item => {
-        const image = item.querySelector('.collection-image img');
-        item.addEventListener('mouseenter', () => { if (image) image.style.transform = 'scale(1.1)'; });
-        item.addEventListener('mouseleave', () => { if (image) image.style.transform = 'scale(1)'; });
-    });
+    document.querySelectorAll('[data-product-grid="shop"]').forEach((grid) => {
+        // Reordered so related items appear next to each other in the grid:
+        // - Maison Edit 30 (image22) then 31 (image23) then 23 (image9)
+        // - Maison Edit 41 (image32) followed by 29 (image19)
+        const missingProductImages = [
+            'image1.jpeg',
+            'image2.jpeg',
+            'image3.jpeg',
+            'image4.jpeg',
+            'image5.jpeg',
+            'image6.jpeg',
+            'image8.jpeg',
+            'image10.jpeg',
+            'image11.jpeg',
+            'image13.jpeg',
+            'image14.jpeg',
+            'image17.jpeg',
+            'image22.jpeg',
+            'image23.jpeg',
+            'image9.jpeg',
+            'image24.jpeg',
+            'image25.jpeg',
+            'image26.jpeg',
+            'image27.jpeg',
+            'image7.jpeg',
+            'image28.jpeg',
+            'image29.jpeg',
+            'image30.jpeg',
+            'image31.jpeg',
+            'image32.jpeg',
+            'image19.jpeg'
+        ];
 
-    // ===== PARALLAX EFFECT FOR HERO SECTION =====
-    const heroSection = document.querySelector('.hero-section');
-    const heroBg = document.querySelector('.hero-bg');
+        const categoryCycle = ['Editorial', 'Occasion', 'Daywear', 'Statement', 'Evening', 'Signature'];
+        const priceCycle = [128, 142, 155, 168, 175, 188, 198, 210];
+        const titleOverrides = {};
 
-    if (heroSection && heroBg) {
-        window.addEventListener('scroll', function () {
-            const scrollPosition = window.pageYOffset;
-            const heroHeight = heroSection.offsetHeight;
+        const cardMarkup = missingProductImages.map((image, index) => {
+            const number = String(index + 16).padStart(2, '0');
+            const title = titleOverrides[image] || `Maison Edit ${number}`;
+            const category = categoryCycle[index % categoryCycle.length];
+            const price = priceCycle[index % priceCycle.length];
+            const badge = index % 9 === 0 ? '<span class="item-badge">New</span>' : '';
 
-            if (scrollPosition < heroHeight) {
-                const parallaxValue = scrollPosition * 0.5;
-                heroBg.style.transform = `translateY(${parallaxValue}px)`;
-            }
-        });
-    }
-
-    // ===== FORM VALIDATION (for consultation page) =====
-    const forms = document.querySelectorAll('.contact-form, .consultation-form');
-    forms.forEach(form => {
-        form.addEventListener('submit', function (e) {
-            e.preventDefault();
-
-            // Basic validation
-            const inputs = form.querySelectorAll('input[required], textarea[required], select[required]');
-            let isValid = true;
-
-            inputs.forEach(input => {
-                if (!input.value.trim()) {
-                    isValid = false;
-                    input.classList.add('error');
-
-                    // Remove error class on input
-                    input.addEventListener('input', function () {
-                        this.classList.remove('error');
-                    });
-                } else {
-                    input.classList.remove('error');
-                }
-            });
-
-            if (isValid) {
-                // Show success message
-                showNotification('Thank you! We will contact you soon.', 'success');
-                form.reset();
-            } else {
-                showNotification('Please fill in all required fields.', 'error');
-            }
-        });
-    });
-
-    // ===== NOTIFICATION SYSTEM =====
-    function showNotification(message, type = 'success') {
-        // Remove existing notification
-        const existingNotification = document.querySelector('.notification');
-        if (existingNotification) {
-            existingNotification.remove();
-        }
-
-        // Create notification element
-        const notification = document.createElement('div');
-        notification.className = `notification notification-${type}`;
-        notification.textContent = message;
-
-        // Add styles
-        notification.style.cssText = `
-            position: fixed;
-            top: 100px;
-            right: 20px;
-            background-color: ${type === 'success' ? '#C6A75E' : '#D32F2F'};
-            color: white;
-            padding: 1rem 2rem;
-            border-radius: 4px;
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
-            z-index: 10000;
-            animation: slideInRight 0.3s ease-out;
-        `;
-
-        document.body.appendChild(notification);
-
-        // Remove after 4 seconds
-        setTimeout(() => {
-            notification.style.animation = 'slideOutRight 0.3s ease-out';
-            setTimeout(() => notification.remove(), 300);
-        }, 4000);
-    }
-
-    // ===== LAZY LOADING FOR IMAGES =====
-    const images = document.querySelectorAll('img[data-src]');
-    const imageObserver = new IntersectionObserver((entries, observer) => {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) {
-                const img = entry.target;
-                img.src = img.dataset.src;
-                img.removeAttribute('data-src');
-                imageObserver.unobserve(img);
-            }
-        });
-    });
-
-    images.forEach(img => imageObserver.observe(img));
-
-    // ===== ACTIVE NAV LINK HIGHLIGHTING (scroll-spy) =====
-    const sections = document.querySelectorAll('section[id]');
-    function updateActiveNav() {
-        const scrollY = window.pageYOffset;
-        const headerHeight = header ? header.offsetHeight : 80;
-        sections.forEach(section => {
-            const top = section.offsetTop - headerHeight - 60;
-            const bottom = top + section.offsetHeight;
-            const id = section.getAttribute('id');
-            const link = document.querySelector(`.nav-link[href="#${id}"]`);
-            if (link) {
-                if (scrollY >= top && scrollY < bottom) {
-                    navLinks.forEach(l => l.classList.remove('active'));
-                    link.classList.add('active');
-                }
-            }
-        });
-    }
-    window.addEventListener('scroll', updateActiveNav);
-    updateActiveNav();
-
-    // ===== SCROLL TO TOP BUTTON =====
-    const scrollTopBtn = document.getElementById('scrollTop');
-
-    // Show/hide scroll to top button
-    window.addEventListener('scroll', function () {
-        if (window.pageYOffset > 500) {
-            if (scrollTopBtn) scrollTopBtn.classList.add('visible');
-        } else {
-            if (scrollTopBtn) scrollTopBtn.classList.remove('visible');
-        }
-    });
-
-    if (scrollTopBtn) {
-        scrollTopBtn.addEventListener('click', function () {
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        });
-    }
-
-    // ===== MOUSE FOLLOW EFFECT ON COLLECTION ITEMS =====
-    document.querySelectorAll('.collection-item').forEach(item => {
-        const overlay = item.querySelector('.collection-overlay');
-
-        item.addEventListener('mousemove', function (e) {
-            const rect = item.getBoundingClientRect();
-            const x = e.clientX - rect.left;
-            const y = e.clientY - rect.top;
-
-            const centerX = rect.width / 2;
-            const centerY = rect.height / 2;
-
-            const rotateX = (y - centerY) / 20;
-            const rotateY = (centerX - x) / 20;
-
-            item.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale(1.02)`;
-        });
-
-        item.addEventListener('mouseleave', function () {
-            item.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) scale(1)';
-        });
-    });
-
-    // ===== ANIMATE QUOTE AND ACCESSORIES BANNERS ON SCROLL =====
-    const quoteBanner = document.querySelector('.quote-banner img');
-    const accessoriesBanner = document.querySelector('.accessories-banner img');
-
-    const bannerObserver = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) {
-                entry.target.style.animation = 'fadeIn 1s ease-out forwards';
-            }
-        });
-    }, { threshold: 0.2 });
-
-    if (quoteBanner) bannerObserver.observe(quoteBanner);
-    if (accessoriesBanner) bannerObserver.observe(accessoriesBanner);
-
-    // ===== STAGGER ANIMATION FOR SERVICE CARDS =====
-    const observeStagger = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) {
-                const cards = entry.target.querySelectorAll('.service-card, .advice-card, .package-card');
-                cards.forEach((card, index) => {
-                    setTimeout(() => {
-                        card.style.opacity = '1';
-                        card.style.transform = 'translateY(0) scale(1)';
-                    }, index * 150);
-                });
-                observeStagger.unobserve(entry.target);
-            }
-        });
-    }, { threshold: 0.1 });
-
-    document.querySelectorAll('.services-grid, .advice-grid, .packages-grid').forEach(grid => {
-        const cards = grid.querySelectorAll('.service-card, .advice-card, .package-card');
-        cards.forEach(card => {
-            card.style.opacity = '0';
-            card.style.transform = 'translateY(30px) scale(0.95)';
-            card.style.transition = 'all 0.6s cubic-bezier(0.4, 0, 0.2, 1)';
-        });
-        observeStagger.observe(grid);
-    });
-
-    // ===== BUTTON RIPPLE EFFECT =====
-    document.querySelectorAll('.btn-gold, .btn-outline-gold, .btn-outline-dark').forEach(button => {
-        button.addEventListener('click', function (e) {
-            const ripple = document.createElement('span');
-            const rect = this.getBoundingClientRect();
-            const size = Math.max(rect.width, rect.height);
-            const x = e.clientX - rect.left - size / 2;
-            const y = e.clientY - rect.top - size / 2;
-
-            ripple.style.cssText = `
-                position: absolute;
-                width: ${size}px;
-                height: ${size}px;
-                border-radius: 50%;
-                background: rgba(255, 255, 255, 0.5);
-                left: ${x}px;
-                top: ${y}px;
-                pointer-events: none;
-                transform: scale(0);
-                animation: ripple 0.6s ease-out;
+            return `
+                <article class="collection-item product-card reveal stagger-reveal">
+                    <div class="collection-image">
+                        <img src="${assetBase}/images/${image}" alt="${title}">
+                        ${badge}
+                        <a class="collection-overlay" href="#"><span>Shop Now</span></a>
+                    </div>
+                    <div class="collection-info">
+                        <p class="item-category">${category}</p>
+                        <h4>${title}</h4>
+                        <p class="price">$${price}</p>
+                    </div>
+                </article>
             `;
+        }).join('');
 
-            this.style.position = 'relative';
-            this.style.overflow = 'hidden';
-            this.appendChild(ripple);
+        grid.insertAdjacentHTML('beforeend', cardMarkup);
 
-            setTimeout(() => ripple.remove(), 600);
+        const cards = grid.querySelectorAll('.stagger-reveal');
+        cards.forEach((card, index) => {
+            card.style.animationDelay = `${index * 0.1}s`;
+            revealObserver.observe(card);
         });
     });
 
-    // ===== PRELOAD HERO IMAGE =====
-    const heroImage = document.querySelector('.hero-bg');
-    if (heroImage && heroImage.dataset.src) {
-        const img = new Image();
-        img.onload = function () {
-            heroImage.src = img.src;
-            heroImage.style.opacity = '1';
-        };
-        img.src = heroImage.dataset.src;
+    window.addEventListener('scroll', updateScrollUi, { passive: true });
+    updateScrollUi();
+
+    /* Adjust hero focal point dynamically based on image and viewport dimensions */
+    (function () {
+        const hero = document.querySelector('.catalog-hero');
+        const heroImg = document.querySelector('.catalog-hero-img');
+        let resizeTimer = null;
+
+        function setHeroPos(pct) {
+            if (!hero) return;
+            const clamped = Math.max(6, Math.min(92, Math.round(pct)));
+            hero.style.setProperty('--hero-pos', `${clamped}%`);
+            if (heroImg) heroImg.style.objectPosition = `center ${clamped}%`;
+        }
+
+        function adjustHero() {
+            if (!heroImg || !heroImg.naturalWidth) return setHeroPos(50);
+            const vh = window.innerHeight;
+            const vw = window.innerWidth;
+            const imgH = heroImg.naturalHeight;
+            const imgW = heroImg.naturalWidth;
+            const imgRatio = imgH / imgW;
+            const viewRatio = vh / vw;
+
+            // If the source image is much taller than the viewport ratio, move focal point down
+            let pct = 50;
+            if (imgRatio > viewRatio) {
+                pct = 50 + Math.min(40, Math.round((imgRatio - viewRatio) * 200));
+            } else if (viewRatio > imgRatio) {
+                // viewport taller than image — center a bit higher
+                pct = 42;
+            }
+            setHeroPos(pct);
+        }
+
+        if (heroImg) {
+            if (heroImg.complete) adjustHero();
+            else heroImg.addEventListener('load', adjustHero);
+        }
+        window.addEventListener('resize', () => {
+            clearTimeout(resizeTimer);
+            resizeTimer = setTimeout(adjustHero, 120);
+        });
+        // run once after a short delay to handle cached images and late layout
+        setTimeout(adjustHero, 200);
+    })();
+
+    /* Inquiry modal logic: open when product buttons are clicked, autofill piece name, submit via Formspree if configured */
+    const inquiryModal = document.getElementById('inquiryModal');
+    const inquiryForm = document.getElementById('inquiryForm');
+    const inquiryPieceInput = document.getElementById('inquiryPiece');
+    const inquiryPieceLabel = document.getElementById('inquiryPieceLabel');
+    const inquiryClose = document.getElementById('inquiryClose');
+    const inquiryCancel = document.getElementById('inquiryCancel');
+
+    function openInquiryModal(pieceName) {
+        if (!inquiryModal) return;
+        inquiryPieceInput.value = pieceName || '';
+        inquiryPieceLabel.textContent = `Selected Piece: ${pieceName || '—'}`;
+        inquiryModal.classList.add('open');
+        inquiryModal.setAttribute('aria-hidden', 'false');
+        const nameInput = document.getElementById('inquiryName');
+        if (nameInput) nameInput.focus();
     }
 
+    function closeInquiryModal() {
+        if (!inquiryModal) return;
+        inquiryModal.classList.remove('open');
+        inquiryModal.setAttribute('aria-hidden', 'true');
+    }
+
+    // Delegate clicks for product inquiry buttons and collection overlays
+    document.body.addEventListener('click', (e) => {
+        const target = e.target;
+        // handle explicit buttons
+        if (target.matches('.product-btn, .featured-btn')) {
+            const card = target.closest('.product-card, .featured-card, .collection-item');
+            if (!card) return;
+            const titleEl = card.querySelector('.product-info h3, .featured-info h3, .collection-info h4, h3');
+            const title = titleEl ? titleEl.textContent.trim() : '';
+            e.preventDefault();
+            openInquiryModal(title);
+            return;
+        }
+
+        // handle clicks on the generated collection overlay (covers collection images)
+        const overlay = target.closest('.collection-overlay');
+        if (overlay) {
+            const card = overlay.closest('.collection-item, .product-card, .featured-card');
+            if (!card) return;
+            const titleEl = card.querySelector('.collection-info h4, .product-info h3, .featured-info h3, h3');
+            const title = titleEl ? titleEl.textContent.trim() : '';
+            // prevent anchor navigation if it's an <a>
+            if (overlay.tagName.toLowerCase() === 'a') e.preventDefault();
+            openInquiryModal(title);
+        }
+    });
+
+    // Close handlers
+    inquiryClose?.addEventListener('click', closeInquiryModal);
+    inquiryCancel?.addEventListener('click', closeInquiryModal);
+    inquiryModal?.addEventListener('click', (e) => { if (e.target === inquiryModal) closeInquiryModal(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeInquiryModal(); });
+
+    // Form submit (uses Formspree or any action URL). Replaces form with success message on success.
+    if (inquiryForm) {
+        inquiryForm.addEventListener('submit', async (ev) => {
+            ev.preventDefault();
+            const action = inquiryForm.getAttribute('action') || '';
+            const formData = new FormData(inquiryForm);
+            try {
+                if (action && action.includes('formspree.io')) {
+                    const res = await fetch(action, { method: 'POST', body: formData, headers: { Accept: 'application/json' } });
+                    if (res.ok) {
+                        inquiryForm.innerHTML = '<p style="font-size:1.05rem;">Thanks — your inquiry was sent. We\'ll respond shortly.</p>';
+                        setTimeout(closeInquiryModal, 1600);
+                        return;
+                    }
+                }
+                // Fallback: attempt to open mail client with prefilled message
+                const name = formData.get('name') || '';
+                const email = formData.get('email') || '';
+                const phone = formData.get('phone') || '';
+                const piece = formData.get('piece') || '';
+                const message = formData.get('message') || '';
+                // build raw body and encode once for use in URLs
+                const mailBodyRaw = `Name: ${name}\nEmail: ${email}\nPhone: ${phone}\nPiece: ${piece}\n\nMessage:\n${message}`;
+                const mailBody = encodeURIComponent(mailBodyRaw);
+                const toEmail = 'Belkarabs@gmail.com';
+                const subjectText = `Inquiry: ${piece}`;
+
+                // Try opening Gmail compose in a new tab with prefilled fields (works if user is signed into Gmail)
+                const gmailUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(toEmail)}&su=${encodeURIComponent(subjectText)}&body=${mailBody}&tf=1`;
+                // If offline, immediately fallback to mailto
+                if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+                    window.location.href = `mailto:${encodeURIComponent(toEmail)}?subject=${encodeURIComponent(subjectText)}&body=${mailBody}`;
+                    return;
+                }
+
+                try {
+                    // Try new tab first
+                    const opened = window.open(gmailUrl, '_blank');
+                    if (!opened) {
+                        // Popup blocked — navigate current tab to Gmail compose instead
+                        window.location.href = gmailUrl;
+                    }
+                } catch (err) {
+                    // In case of any errors, fallback to mailto
+                    window.location.href = `mailto:${encodeURIComponent(toEmail)}?subject=${encodeURIComponent(subjectText)}&body=${mailBody}`;
+                }
+            } catch (err) {
+                console.error('Inquiry send failed', err);
+                    alert('Sorry — submitting the form failed. You can email Belkarabs@gmail.com directly.');
+            }
+        });
+    }
 });
-
-// ===== CSS ANIMATIONS (added via JavaScript) =====
-const style = document.createElement('style');
-style.textContent = `
-    @keyframes slideInRight {
-        from {
-            transform: translateX(100%);
-            opacity: 0;
-        }
-        to {
-            transform: translateX(0);
-            opacity: 1;
-        }
-    }
-    
-    @keyframes slideOutRight {
-        from {
-            transform: translateX(0);
-            opacity: 1;
-        }
-        to {
-            transform: translateX(100%);
-            opacity: 0;
-        }
-    }
-    
-    .scroll-to-top:hover {
-        background-color: #B8944E !important;
-        transform: translateY(-3px);
-    }
-    
-    input.error,
-    textarea.error,
-    select.error {
-        border-color: #D32F2F !important;
-        box-shadow: 0 0 0 2px rgba(211, 47, 47, 0.1) !important;
-    }
-`;
-document.head.appendChild(style);
