@@ -42,20 +42,6 @@
     </header>
 
     <main>
-        <section class="catalog-hero">
-            <!-- Inline hero image for predictable focal control across breakpoints -->
-            <img class="catalog-hero-img" src="assets/images/wadrobe.png" alt="Maison Edit hero">
-            <div class="container">
-                <div class="catalog-hero-content">
-                    <p class="section-eyebrow">The Collection</p>
-                    <h1>Maison Edit</h1>
-                    <p>Curated pieces for elegant movement, occasion dressing, and everyday refinement. Each garment is
-                        presented as part of a quiet luxury wardrobe story.</p>
-                    <!-- hero CTA removed as requested -->
-                </div>
-            </div>
-        </section>
-
         <section class="catalog-editorial">
             <div class="container">
                 <div class="catalog-intro reveal">
@@ -69,37 +55,7 @@
                         </p>
                     </div>
                 </div>
-
-                <div class="catalog-grid" data-product-grid="shop">
-                    <!-- Product items copied from collection / shop images -->
-                    <article class="collection-item product-card reveal stagger-reveal">
-                        <div class="collection-image">
-                            <img src="assets/images/blackblue front.jpeg" alt="Noir Azure tailored dress">
-                                <span class="item-badge">New</span>
-                                <a class="collection-overlay" href="#"><span>Shop Now</span></a>
-                        </div>
-                        <div class="collection-info">
-                            <p class="item-category">Evening Edit</p>
-                            <h4>Noir Azure Tailored Dress</h4>
-                            <p class="price">$165</p>
-                        </div>
-                    </article>
-
-                    <article class="collection-item product-card reveal stagger-reveal">
-                        <div class="collection-image">
-                            <img src="assets/images/denim dress.jpeg" alt="Structured denim midi dress">
-                            <a class="collection-overlay" href="#"><span>Shop Now</span></a>
-                        </div>
-                        <div class="collection-info">
-                            <p class="item-category">Daywear</p>
-                            <h4>Structured Denim Midi</h4>
-                            <p class="price">$138</p>
-                        </div>
-                    </article>
-
-                    <!-- Additional items omitted for brevity (keeps same structure) -->
-
-                </div>
+                <div class="catalog-grid" data-product-grid="shop" aria-live="polite"></div>
             </div>
         </section>
 
@@ -130,7 +86,7 @@
         </svg>
     </button>
 
-    <script src="assets/js/main.js"></script>
+    <script type="module" src="assets/js/main.js"></script>
     <!-- Inquiry Modal (shared with index) -->
     <div class="inquiry-modal" id="inquiryModal" aria-hidden="true">
         <div class="inquiry-panel" role="dialog" aria-modal="true" aria-labelledby="inquiryTitle">
@@ -160,7 +116,8 @@
                 </div>
                 <div style="margin-top:1rem;">
                     <label for="inquiryMessage">Message</label>
-                    <textarea id="inquiryMessage" name="message" placeholder="Tell us what you'd like to know..."></textarea>
+                    <textarea id="inquiryMessage" name="message"
+                        placeholder="Tell us what you'd like to know..."></textarea>
                 </div>
                 <div class="inquiry-actions">
                     <button type="button" class="btn btn-outline-gold" id="inquiryCancel">Cancel</button>
@@ -170,4 +127,5 @@
         </div>
     </div>
 </body>
+
 </html>

@@ -1,3 +1,6 @@
+import { firebaseDb, firebaseReady } from './firebase-config.js';
+import { collection, limit, onSnapshot, orderBy, query } from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js';
+
 document.addEventListener('DOMContentLoaded', () => {
     const header = document.querySelector('.site-header');
     const navMenu = document.querySelector('.nav-menu');
@@ -53,6 +56,149 @@ document.addEventListener('DOMContentLoaded', () => {
         element.style.animationDelay = `${index * 0.1}s`;
     });
 
+    const shopGrid = document.querySelector('[data-product-grid="shop"]');
+    const featuredGrid = document.querySelector('.featured-grid');
+
+    function escapeHtml(value) {
+        return String(value ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
+    function formatPrice(value) {
+        const numericValue = Number(value);
+        if (Number.isFinite(numericValue)) {
+            return numericValue.toLocaleString('en-US', { maximumFractionDigits: 2 });
+        }
+        return escapeHtml(value);
+    }
+
+    function observeRenderedCards(containerSelector) {
+        const container = document.querySelector(containerSelector);
+        if (!container) return;
+
+        container.querySelectorAll('.reveal').forEach((element, index) => {
+            element.style.transitionDelay = `${Math.min(index * 0.04, 0.32)}s`;
+            revealObserver.observe(element);
+        });
+
+        container.querySelectorAll('.stagger-reveal').forEach((element, index) => {
+            element.style.animationDelay = `${index * 0.1}s`;
+            revealObserver.observe(element);
+        });
+    }
+
+    function renderShopItems(items) {
+        if (!shopGrid) return;
+
+        if (!items.length) {
+            shopGrid.innerHTML = '<div class="catalog-empty">No items uploaded yet.</div>';
+            return;
+        }
+
+        shopGrid.innerHTML = items.map((item, index) => {
+            const name = escapeHtml(item.name || item.title || 'Untitled Piece');
+            const imageUrl = escapeHtml(item.imageUrl || '');
+            const price = escapeHtml(item.price || 'Price on request');
+            const size = escapeHtml(item.size || 'Size available');
+            const badge = index % 9 === 0 ? '<span class="item-badge">New</span>' : '';
+
+            return `
+                <article class="collection-item product-card reveal stagger-reveal">
+                    <div class="collection-image">
+                        <img src="${imageUrl}" alt="${name}">
+                        ${badge}
+                        <a class="collection-overlay" href="#"><span>Shop Now</span></a>
+                    </div>
+                    <div class="collection-info">
+                        <h4>${name}</h4>
+                        <p class="price">${price}</p>
+                        <p class="item-size">Size: ${size}</p>
+                    </div>
+                </article>
+            `;
+        }).join('');
+
+        observeRenderedCards('[data-product-grid="shop"]');
+    }
+
+    function renderFeaturedItems(items) {
+        if (!featuredGrid) return;
+
+        if (!items.length) {
+            featuredGrid.innerHTML = `
+                <a href="shop.html" class="featured-view-all-card reveal" aria-label="See all collection and new clothes">
+                    <span class="featured-view-all-arrow" aria-hidden="true">&rarr;</span>
+                    <span class="featured-view-all-title">See All Collection</span>
+                    <span class="featured-view-all-subtitle">New Clothes</span>
+                </a>
+            `;
+            return;
+        }
+
+        const cards = items.slice(0, 6).map((item) => {
+            const name = escapeHtml(item.name || item.title || 'Untitled Piece');
+            const imageUrl = escapeHtml(item.imageUrl || '');
+            const price = escapeHtml(item.price || 'Price on request');
+            const size = escapeHtml(item.size || 'Size available');
+
+            return `
+                <article class="featured-card product-card reveal">
+                    <div class="featured-media">
+                        <img src="${imageUrl}" alt="${name}">
+                        <button class="featured-btn">Shop Now</button>
+                    </div>
+                    <div class="featured-info">
+                        <h3>${name}</h3>
+                        <p class="price">${price}</p>
+                        <p class="item-size">Size: ${size}</p>
+                    </div>
+                </article>
+            `;
+        }).join('');
+
+        featuredGrid.innerHTML = `${cards}
+            <a href="shop.html" class="featured-view-all-card reveal" aria-label="See all collection and new clothes">
+                <span class="featured-view-all-arrow" aria-hidden="true">&rarr;</span>
+                <span class="featured-view-all-title">See All Collection</span>
+                <span class="featured-view-all-subtitle">New Clothes</span>
+            </a>
+        `;
+
+        observeRenderedCards('.featured-grid');
+    }
+
+    if (firebaseReady && firebaseDb) {
+        const clothesCollection = collection(firebaseDb, 'clothes');
+
+        if (shopGrid) {
+            const shopQuery = query(clothesCollection, orderBy('createdAt', 'desc'));
+            onSnapshot(shopQuery, (snapshot) => {
+                const items = snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
+                if (items.length) {
+                    renderShopItems(items);
+                }
+            }, (error) => {
+                console.warn('Firestore shop feed unavailable:', error);
+            });
+        }
+
+        if (featuredGrid) {
+            const featuredQuery = query(clothesCollection, orderBy('createdAt', 'desc'), limit(6));
+            onSnapshot(featuredQuery, (snapshot) => {
+                const items = snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
+                if (items.length) {
+                    renderFeaturedItems(items);
+                }
+            }, (error) => {
+                console.warn('Firestore featured feed unavailable:', error);
+            });
+        }
+    }
+
     document.querySelectorAll('[data-design-grid]').forEach((grid) => {
         const designImages = [
             { file: 'cissylyn.png', title: 'Maison Muse' },
@@ -78,75 +224,6 @@ document.addEventListener('DOMContentLoaded', () => {
         `).join('');
 
         grid.querySelectorAll('.reveal').forEach((element) => revealObserver.observe(element));
-    });
-
-    document.querySelectorAll('[data-product-grid="shop"]').forEach((grid) => {
-        // Reordered so related items appear next to each other in the grid:
-        // - Maison Edit 30 (image22) then 31 (image23) then 23 (image9)
-        // - Maison Edit 41 (image32) followed by 29 (image19)
-        const missingProductImages = [
-            'image1.jpeg',
-            'image2.jpeg',
-            'image3.jpeg',
-            'image4.jpeg',
-            'image5.jpeg',
-            'image6.jpeg',
-            'image8.jpeg',
-            'image10.jpeg',
-            'image11.jpeg',
-            'image13.jpeg',
-            'image14.jpeg',
-            'image17.jpeg',
-            'image22.jpeg',
-            'image23.jpeg',
-            'image9.jpeg',
-            'image24.jpeg',
-            'image25.jpeg',
-            'image26.jpeg',
-            'image27.jpeg',
-            'image7.jpeg',
-            'image28.jpeg',
-            'image29.jpeg',
-            'image30.jpeg',
-            'image31.jpeg',
-            'image32.jpeg',
-            'image19.jpeg'
-        ];
-
-        const categoryCycle = ['Editorial', 'Occasion', 'Daywear', 'Statement', 'Evening', 'Signature'];
-        const priceCycle = [128, 142, 155, 168, 175, 188, 198, 210];
-        const titleOverrides = {};
-
-        const cardMarkup = missingProductImages.map((image, index) => {
-            const number = String(index + 16).padStart(2, '0');
-            const title = titleOverrides[image] || `Maison Edit ${number}`;
-            const category = categoryCycle[index % categoryCycle.length];
-            const price = priceCycle[index % priceCycle.length];
-            const badge = index % 9 === 0 ? '<span class="item-badge">New</span>' : '';
-
-            return `
-                <article class="collection-item product-card reveal stagger-reveal">
-                    <div class="collection-image">
-                        <img src="${assetBase}/images/${image}" alt="${title}">
-                        ${badge}
-                        <a class="collection-overlay" href="#"><span>Shop Now</span></a>
-                    </div>
-                    <div class="collection-info">
-                        <p class="item-category">${category}</p>
-                        <h4>${title}</h4>
-                        <p class="price">$${price}</p>
-                    </div>
-                </article>
-            `;
-        }).join('');
-
-        grid.insertAdjacentHTML('beforeend', cardMarkup);
-
-        const cards = grid.querySelectorAll('.stagger-reveal');
-        cards.forEach((card, index) => {
-            card.style.animationDelay = `${index * 0.1}s`;
-            revealObserver.observe(card);
-        });
     });
 
     window.addEventListener('scroll', updateScrollUi, { passive: true });
@@ -278,7 +355,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 // build raw body and encode once for use in URLs
                 const mailBodyRaw = `Name: ${name}\nEmail: ${email}\nPhone: ${phone}\nPiece: ${piece}\n\nMessage:\n${message}`;
                 const mailBody = encodeURIComponent(mailBodyRaw);
-                const toEmail = 'Belkarabs@gmail.com';
+                const toEmail = 'musiimentacissylyn7@gmail.com';
                 const subjectText = `Inquiry: ${piece}`;
 
                 // Try opening Gmail compose in a new tab with prefilled fields (works if user is signed into Gmail)
@@ -302,7 +379,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
             } catch (err) {
                 console.error('Inquiry send failed', err);
-                    alert('Sorry — submitting the form failed. You can email Belkarabs@gmail.com directly.');
+                alert('Sorry — submitting the form failed. You can email Belkarabs@gmail.com directly.');
             }
         });
     }
