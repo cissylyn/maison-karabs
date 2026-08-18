@@ -10,6 +10,7 @@ A premium, elegant PHP website for Maison De Karabs luxury fashion brand.
 - **Multiple Pages**: Home, Shop, Styling Services, About, Contact, Consultation
 - **PHP Backend**: Built with PHP for dynamic functionality
 - **Modern UI**: Clean, minimal, Chanel-inspired aesthetic
+- **Firebase Admin Uploads**: Simple protected admin page that uploads clothing items to Firestore + Storage
 
 ## 📁 Project Structure
 
@@ -135,6 +136,39 @@ Products are currently static HTML. To make them dynamic:
 1. Create a MySQL database
 2. Add database connection in a new `config.php`
 3. Update `shop.php` to fetch from database
+
+### Firebase Setup for Admin Uploads
+This project now includes a lightweight Firebase admin flow for clothing uploads.
+
+You need to create a Firebase web app and provide these values:
+- `apiKey`
+- `authDomain`
+- `projectId`
+- `storageBucket`
+- `messagingSenderId`
+- `appId`
+
+Then place them in `window.__FIREBASE_CONFIG__` before `assets/js/firebase-config.js` loads, or replace the placeholder config in that file with your Firebase web config.
+
+Required Firebase services:
+- Authentication
+- Firestore
+- Storage
+
+Collections / folders used:
+- Firestore collection: `clothes`
+- Storage folder: `clothes/`
+
+Security rules are provided in `firestore.rules` and `storage.rules`.
+
+Admin page:
+- `admin.html`
+
+Admin behavior:
+- Login with Firebase Authentication
+- Upload an image to Storage
+- Save name, price, category, imageUrl, and createdAt to Firestore
+- Public pages read clothing items from Firestore when Firebase is configured
 
 ### Form Processing
 Forms currently use placeholder action URLs. To enable:
